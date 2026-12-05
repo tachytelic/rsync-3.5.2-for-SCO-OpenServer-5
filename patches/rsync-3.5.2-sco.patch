@@ -1,0 +1,65 @@
+diff -ur orig/rsync-3.5.2/Makefile.in new/rsync-3.5.2/Makefile.in
+--- a/Makefile.in	2026-11-03 09:02:21.000000000 +0000
++++ b/Makefile.in	2026-12-05 15:13:30.796319066 +0000
+@@ -53,7 +53,7 @@
+ DAEMON_OBJ = params.o loadparm.o clientserver.o access.o connection.o authenticate.o
+ popt_OBJS= popt/popt.o  popt/poptconfig.o \
+ 	popt/popthelp.o popt/poptparse.o popt/poptint.o
+-OBJS=$(OBJS1) $(OBJS2) $(OBJS3) $(DAEMON_OBJ) $(LIBOBJ) @BUILD_ZLIB@ @BUILD_POPT@
++OBJS=$(OBJS1) $(OBJS2) $(OBJS3) $(DAEMON_OBJ) $(LIBOBJ) @BUILD_ZLIB@ @BUILD_POPT@ sco/sco_compat.o
+ 
+ TLS_OBJ = tls.o syscall.o util2.o t_stub.o lib/compat.o lib/snprintf.o lib/permstring.o lib/sysxattrs.o @BUILD_POPT@
+ 
+diff -ur orig/rsync-3.5.2/popt/system.h new/rsync-3.5.2/popt/system.h
+--- a/popt/system.h	2024-04-08 05:31:36.000000000 +0000
++++ b/popt/system.h	2026-12-05 15:13:30.816318799 +0000
+@@ -40,6 +40,15 @@
+ }
+ #endif
+ 
++#if !defined(HAVE_STRTOLL)
++/* SCO OpenServer 5's libc exports strtol but no C99 long long parsers.
++   sco/sco_compat.c supplies strtoll; declare it here so poptParseInteger
++   sees the long long return type. Without a declaration the compiler
++   assumes int, which discards the high 32 bits and defeats the overflow
++   check on POPT_ARG_INT options such as --timeout and --port. */
++extern long long strtoll(const char *, char **, int);
++#endif
++
+ /* Memory allocation via macro defs to get meaningful locations from mtrace() */
+ #if defined(HAVE_MCHECK_H) && defined(__GNUC__)
+ #define	vmefail()	(fprintf(stderr, "virtual memory exhausted.\n"), exit(EXIT_FAILURE), NULL)
+diff -ur orig/rsync-3.5.2/rsync.h new/rsync-3.5.2/rsync.h
+--- a/rsync.h	2026-11-03 08:11:59.000000000 +0000
++++ b/rsync.h	2026-12-05 15:13:30.795319080 +0000
+@@ -422,6 +422,30 @@
+ #define O_CLOEXEC 0
+ #endif
+ 
++/* SCO OpenServer 5 (SVR3) has no O_NOFOLLOW and no openat() family. The
++ * *at()-based paths are already guarded on AT_FDCWD/O_NOFOLLOW/O_DIRECTORY,
++ * but the plain-open() fallbacks still pass O_NOFOLLOW unconditionally, so
++ * define it away. NOTE: this loses the symlink-race hardening, because the
++ * platform has no way to express "open this, but refuse a symlink". */
++#ifndef O_NOFOLLOW
++#define O_NOFOLLOW 0
++#endif
++
++/* Likewise the AT_* flags. These only appear as arguments to the *at()
++ * wrappers in syscall.c, which already return ENOSYS when AT_FDCWD is
++ * absent, and the call sites are guarded by a held dir fd that stays -1
++ * on this platform. The defines exist so those unreachable calls still
++ * compile; the values are never used. */
++#ifndef AT_REMOVEDIR
++#define AT_REMOVEDIR 0
++#endif
++#ifndef AT_SYMLINK_NOFOLLOW
++#define AT_SYMLINK_NOFOLLOW 0
++#endif
++#ifndef AT_EMPTY_PATH
++#define AT_EMPTY_PATH 0
++#endif
++
+ /* Exercise the O_DIRECTORY portability path on build hosts that provide it. */
+ #ifdef RSYNC_TEST_NO_O_DIRECTORY
+ #undef O_DIRECTORY

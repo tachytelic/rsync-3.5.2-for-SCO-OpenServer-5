@@ -1,6 +1,7 @@
 # Build artifacts
-rsync-*/
+rsync-3.5.2/
 rsync-*.tar.gz
+work/
 
 # Editor / OS
 *.swp
