@@ -31,7 +31,7 @@ the `/usr/local` export symlinks, verifies and removes cleanly.
 Fetch and install it on the box, as root:
 
 ```sh
-curl -LO https://github.com/tachytelic/rsync-3.5.2-for-SCO-OpenServer-5/releases/download/v2.0.0/rsync-3.5.2-vols.tar.gz
+/usr/local/bin/curl -LO https://github.com/tachytelic/rsync-3.5.2-for-SCO-OpenServer-5/releases/download/v2.0.0/rsync-3.5.2-vols.tar.gz
 gzip -dc rsync-3.5.2-vols.tar.gz | tar xvf -
 /etc/custom -i -z `pwd`/rsync-3.5.2-vols -p Tachytelic:RSYNC
 ```
@@ -60,7 +60,7 @@ MANPATH=/usr/local/share/man:/usr/man; export MANPATH
 ### As a plain binary
 
 ```sh
-curl -LO https://github.com/tachytelic/rsync-3.5.2-for-SCO-OpenServer-5/releases/download/v2.0.0/rsync
+/usr/local/bin/curl -LO https://github.com/tachytelic/rsync-3.5.2-for-SCO-OpenServer-5/releases/download/v2.0.0/rsync
 chmod 755 rsync
 mv rsync /usr/local/bin/rsync
 rsync --version
@@ -143,7 +143,7 @@ It fetches the tarball, applies the patch, builds and strips.
 | | |
 |---|---|
 | GCC 3.4.6 | `/usr/local/bin/gcc-3.4.6`. The GCC 2.95.3 that OpenServer ships cannot build this release, and `build.sh` checks for that and stops. Set `$CC` if yours is somewhere else. |
-| bash | `/usr/local/bin/bash`, from [Bash 3.2.57](https://github.com/tachytelic/Bash-3.2.57-for-SCO-OpenServer-5). rsync's `configure` needs it. |
+| bash | `/usr/local/bin/bash`, from [bash for SCO](https://github.com/tachytelic/Bash-5.2-for-SCO-OpenServer-5). rsync's `configure` needs it; either 5.2 or 3.2.57 serves. |
 | gmake, gtar, patch | `/usr/gnu/bin`, all stock. |
 
 ### What the patch does
